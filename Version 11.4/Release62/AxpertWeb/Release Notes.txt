@@ -1,0 +1,122 @@
+
+AxpertWeb:
+----------
+TSK-0999 -- Enhancement: Single Sign-In (Username & Password on a Single Page)
+A new flag has been introduced in the AxpertAdmin page under 'Axpert SignIn Page & Captcha Settings'.
+Note: When the 'Single Sign-In (Username & Password on a Single Page)' flag is enabled, the Sign-In page will display both the Username and Password fields on a single page.
+Default Value: False (Disabled).
+
+TKT-1752 -BESCOM- Username & Password inputs in a single page.
+
+TKT-1648 -JF&I- Reports Not Loading in the System
+
+TKT-0392 -BDF- When Static Run Mode is enabled and the layout is configured as Header Tabbed, expanding DC3 from collapsed mode to expanded mode during runtime causes the Rich Text Field to disappear from the screen.	
+
+TKT-1742 -BDF- Issue Description: Iview Excel Export is not exporting all records to the downloaded Excel file when a Fetch Size is configured and all records have been loaded in the Iview by scrolling to the end. Only a subset of records is exported instead of the complete set of loaded records.
+
+TKT-1526 –Trustline– VAPT Compliance to be Implemented for the Mentioned Points.
+1. Sensitive Data Exposure:
+   Status: Fixed
+   Note: The attached `Web.config` file must be placed in both the AxpertWebScripts and ARMScript folders.
+2. Directory Listing:
+   Status: Fixed
+   Note: The attached `Web.config` file must be placed in both the AxpertWebScripts and ARMScript folders.
+3. Version Disclosure:
+    Status: Fixed
+    Note: Addressed as part of the changes implemented for Point #1.
+Note:  "URL Rewrite" setting should be available in IIS Setting tab for the Axpert Script / ARMScript sites. Incase "URL Rewrite" setting not available, then it needs to be downloaded from the site "https://www.iis.net/downloads/microsoft/url-rewrite" (32bit or 64bit as per the server) and installed.
+
+TSK-0997 -Trustline- Security audit issues:
+Trustline_Initial_VAPT_IOS_AMC_Report_27Oct2026:
+1. Stack Trace Error: 
+   Action: Verify that the following settings are configured in the application:
+    a. In web.config: debug="false" and customErrors mode="On"
+    b. In Global.asax: Verify that unhandled exceptions are redirected to the custom error page, for example: Response.Redirect("~/CusError/AxCustomError.aspx");
+2. Cache-Control: Private Set
+   Action: Fixed
+    a. adminconsole.aspx.cs now sets no-cache/no-store; verify the deployed response headers in Burp before marking it fixed.
+    b. The report says user.aspx, but its PoC uses adminconsole.aspx. Ask the tester to provide evidence for the exact affected URL.
+3. Version Disclosure:
+   Action: Verify that the following settings are configured in the application:
+    a. In web.config: debug="false" and customErrors mode="On"
+    b. In Global.asax: Verify that unhandled exceptions are redirected to the custom error page, for example: Response.Redirect("~/CusError/AxCustomError.aspx");
+Trustline_Initial_VAPT_Android_AMC_Report:
+1. SQL Injection:
+    Action: Fixed
+2. Sensitive Data exposure:
+     Action: Fixed (Got fixed with Point#1)  
+3. Stack Trace Error:
+   Action: Verify that the following settings are configured in the application:
+    a. In web.config: debug="false" and customErrors mode="On"
+    b. In Global.asax: Verify that unhandled exceptions are redirected to the custom error page, for example: Response.Redirect("~/CusError/AxCustomError.aspx");
+4. Improper error handling XML:
+   Action: Fixed (Got fixed with Point#1)    
+5. Version Disclosure:
+   Action: Verify that the following setting is configured in the application's `web.config` file to prevent the server version from being disclosed in HTTP response headers.
+   Configuration: Ensure that `removeServerHeader` is set to `true` under the `requestFiltering` element.
+   web.config: <requestFiltering removeServerHeader="true">
+6. Missing HSTS Header:
+  Action: Verify that the following settings are configured in the web.config:
+    a. In web.config:   <!--Strict-Transport-Security (HSTS) header should only be applied to HTTPS sites-->
+  <add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains; preload" />
+7. Username Enumeration:
+    Action: Fixed (Release32 this issue got fixed)
+8. APK Supported on rooted device:
+   Action: Fix required from Mobile APK
+
+
+TKT-1526 –Trustline– VAPT Compliance to be Implemented for the Mentioned Points.
+1. Sensitive Data Exposure:
+   Status: Fixed
+   Note: The attached `Web.config` file must be placed in both the AxpertWebScripts and ARMScript folders.
+2. Directory Listing:
+   Status: Fixed
+   Note: The attached `Web.config` file must be placed in both the AxpertWebScripts and ARMScript folders.
+3. Version Disclosure:
+    Status: Fixed
+    Note: Addressed as part of the changes implemented for Point #1.
+Note: "URL Rewrite" setting should be available in IIS Setting tab for the Axpert Script / ARMScript sites. Incase "URL Rewrite" setting not available, then it needs to be downloaded from the site "https://www.iis.net/downloads/microsoft/url-rewrite" (32bit or 64bit as per the server) and installed.
+
+
+TKT-1545 -GCMS- RCSAT PROD REPORT ISSUE Customer
+
+TKT-0735 –GCMS– RCSAT Security Audit Report.
+Note: The latest security audit report has not been shared or attached to the ticket.
+Please apply all the patches properly and perform a fresh security audit. If any issues are still identified, please share the updated security audit report with the corresponding findings for further investigation.
+
+TSK-0831 -QA- Main page template changes required for Axi Command line. 
+Note: When Axi Command Line is enabled/installed, Global Search will not be displayed.
+If Global Search needs to be displayed instead of Axi Command Line, set the following Developer Option value to 'false'.
+Property: Axi Command Line Enable
+Property Code: General
+Property value: true / false ( by default true)
+Form/Report :
+User Role: All / Single role
+
+AxpertStudio:
+-------------
+TKT-1739 -BDF- Issue Description: Excel Import Action Not Working After Migration to Axpert Studio.
+
+Structures: 
+----------
+TKT-1755 -QA- User permission changes(Delink DCs and Fields selections )
+
+ARM Microservice:
+-----------------
+TSK-1001 -QA- Axput Edit and Delete row Issues: 
+Issue 1: Edit with a deleted grid row fails with "field cannot be empty"
+Reported scenario: AxPut edit on the timesheet form (transid times, keyvalue times0000047). dc2 row2 is sent with "axrow_action": "delete" and no axp_recid. The save fails with taskid (row 2) cannot be empty, and the row is not deleted.
+Issue 2: validrow (row validity) not supported in AxPut
+Requirement: Delphi deletes a grid row on save when its validrow field (e.g. validrow2 for dc2) is F. This was not implemented in .NET, so invalid rows were saved.
+Issue 3: Create inserts grid rows marked delete
+Problem: on create, every grid row was inserted. The row action was not checked, so a row marked delete (by validrow, or sent as axrow_action delete) was still inserted.
+Issue 4: Deleted rows still counted by total() / sum()
+Problem: grid functions such as total(numbervalue) and sum() still counted deleted rows, so a calculated total (e.g. dc3 totalnoof) kept including them.
+A row deleted by validrow kept all its values.
+A row sent as axrow_action delete only had the fields sent in the payload cleared. A field not sent (e.g. numbervalue) kept its value.
+Issue 5: Calculated non-grid DC not saved on edit when not in the payload
+Problem: on edit, a non-grid DC (other than dc1) was updated only if the payload sent it with a row action. A calculated field in such a DC (e.g. dc3 totalnoof = total of a grid field) was recalculated during validation, but no UPDATE was built, so the old value stayed in the database.
+Reported scenario: form chkdl, edit of keyvalue "Test User9". dc2 row2 sent with validrow2 = F, row3 sent as delete. dc3 is not in the payload. dc3 totalnoof keeps its old value.
+
+TSK-0993 -QA- AxPut API: Date validation failed for the client date format 'axclient_dateformat' as 'yyyy-MM-dd' during editing a record. 
+

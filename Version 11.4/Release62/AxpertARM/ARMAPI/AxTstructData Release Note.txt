@@ -1,0 +1,16 @@
+TSK-1001 -QA- Axput Edit and Delete row Issues: 
+Issue 1: Edit with a deleted grid row fails with "field cannot be empty"
+Reported scenario: AxPut edit on the timesheet form (transid times, keyvalue times0000047). dc2 row2 is sent with "axrow_action": "delete" and no axp_recid. The save fails with taskid (row 2) cannot be empty, and the row is not deleted.
+Issue 2: validrow (row validity) not supported in AxPut
+Requirement: Delphi deletes a grid row on save when its validrow field (e.g. validrow2 for dc2) is F. This was not implemented in .NET, so invalid rows were saved.
+Issue 3: Create inserts grid rows marked delete
+Problem: on create, every grid row was inserted. The row action was not checked, so a row marked delete (by validrow, or sent as axrow_action delete) was still inserted.
+Issue 4: Deleted rows still counted by total() / sum()
+Problem: grid functions such as total(numbervalue) and sum() still counted deleted rows, so a calculated total (e.g. dc3 totalnoof) kept including them.
+A row deleted by validrow kept all its values.
+A row sent as axrow_action delete only had the fields sent in the payload cleared. A field not sent (e.g. numbervalue) kept its value.
+Issue 5: Calculated non-grid DC not saved on edit when not in the payload
+Problem: on edit, a non-grid DC (other than dc1) was updated only if the payload sent it with a row action. A calculated field in such a DC (e.g. dc3 totalnoof = total of a grid field) was recalculated during validation, but no UPDATE was built, so the old value stayed in the database.
+Reported scenario: form chkdl, edit of keyvalue "Test User9". dc2 row2 sent with validrow2 = F, row3 sent as delete. dc3 is not in the payload. dc3 totalnoof keeps its old value.
+
+TSK-0993 -QA- AxPut API: Date validation failed for the client date format 'axclient_dateformat' as 'yyyy-MM-dd' during editing a record. 
