@@ -12320,6 +12320,9 @@ function DropzoneGridInit(dvId) {
                 _uploadFileTypes = _uploadFileTypes == "" ? allowVideoFile : _uploadFileTypes + "," + allowVideoFile;
         }
 
+        if (typeof transid == "string" && ["sect", "a__rp"].indexOf(transid.toLowerCase()) > -1)
+            _uploadFileTypes = "bmp,gif,ico,jpeg,jpg,png,svg,tif,tiff,webp";
+
         var myDropzone = new Dropzone(id, { // Make the whole body a dropzone
             url: url + `TstGridFileUpload.ashx?thisFld=${$(id).attr("id").substr(9)}&filePath=${$("#" + funame + "path" + $(id).attr("id").substring($(id).attr("id").lastIndexOf("F") - 3)).val() == undefined ? "nofield" : $("#" + funame + "path" + $(id).attr("id").substring($(id).attr("id").lastIndexOf("F") - 3)).val()}&dcNo=${GetFieldsDcNo($(id).attr("id"))}&attFldName=${funame}&attTransId=${transid}&rcId=${recordid}&upldFiles=${_valFiles}&AxtstAFSDB=${AxtstAFSDB}&fileExt=${_uploadFileTypes}&dummyRowEdit=${gridRowEditOnLoad}&protectFile=${protectFile}`,
             maxFilesize: attachmentSizeMB, // Max filesize in MB
@@ -12457,6 +12460,19 @@ function DropzoneGridInit(dvId) {
                     var fRowNo = GetFieldsRowNo(fuInpId);
                     var dcNo = GetFieldsDcNo(fuInpId);
                     var fldDbRow = GetDbRowNo(fRowNo, dcNo);
+                    if (typeof transid != "undefined" && (transid == "sect" || transid == "a__rp") && dcNo == "3") {
+                        var imageRow = $("#gridrowWrap" + dcNo + "-" + fRowNo);
+                        var imageFileType = (imageRow.find("[id^='filetype']").val() || "").toLowerCase();
+                        var imageFileName = imageRow.find("[id^='filename']");
+                        var uploadedImageName = zipFileName != "" ? zipFileName : progress.name;
+                        if (imageFileType == "image" && imageFileName.length > 0 && uploadedImageName != "") {
+                            var imageFileNameId = imageFileName.attr("id");
+                            imageFileName.val(uploadedImageName);
+                            SetFieldValue(imageFileNameId, uploadedImageName);
+                            UpdateFieldArray(imageFileNameId, GetFieldsRowNo(imageFileNameId), uploadedImageName, "parent", "");
+                            UpdateAllFieldValues(imageFileNameId, uploadedImageName);
+                        }
+                    }
                     UpdateFieldArray(fuInpId, fldDbRow, fuInpVal, "parent", "");
                     UpdateAllFieldValues(fuInpId, fuInpVal);
                     try {

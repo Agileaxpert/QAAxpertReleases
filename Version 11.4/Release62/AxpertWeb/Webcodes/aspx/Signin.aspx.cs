@@ -2521,17 +2521,23 @@ public partial class Signin : System.Web.UI.Page
             return "unknown";
 
         utilObj.GetAxApps(project);
-        string userAuthDetails = utilObj.GetUserLevelLangFromDB(username);
+        string userAuthDetails = GetPwdAuthLang(username, project);
         if (string.IsNullOrEmpty(userAuthDetails))
-            return "unknown";
+        {
+            userAuthDetails = utilObj.GetUserLevelLangFromDB(username);
+            if (!string.IsNullOrEmpty(userAuthDetails) &&
+                !userAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
+                SavePwdAuthLangfromDB(userAuthDetails, username, project);
+        }
+        if (string.IsNullOrEmpty(userAuthDetails))
+            return "invalid";
         if (userAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
-            return "unavailable";
+            return userAuthDetails;
 
         string[] authFields = userAuthDetails.Split('♣');
         if (authFields.Length <= 1)
             return "unavailable";
 
-        SavePwdAuthLangfromDB(userAuthDetails, username, project);
         if (!string.Equals(authFields[1], "t", StringComparison.OrdinalIgnoreCase))
             return "next";
 
@@ -2570,11 +2576,18 @@ public partial class Signin : System.Web.UI.Page
             return "Invalid request.";
 
         utilObj.GetAxApps(project);
-        string userAuthDetails = utilObj.GetUserLevelLangFromDB(username);
+        string userAuthDetails = GetPwdAuthLang(username, project);
+        if (string.IsNullOrEmpty(userAuthDetails))
+        {
+            userAuthDetails = utilObj.GetUserLevelLangFromDB(username);
+            if (!string.IsNullOrEmpty(userAuthDetails) &&
+                !userAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
+                SavePwdAuthLangfromDB(userAuthDetails, username, project);
+        }
         if (string.IsNullOrEmpty(userAuthDetails))
             return "Invalid User Name.";
         if (userAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
-            return "Unable to validate username. Please try again.";
+            return userAuthDetails.Substring("error:".Length);
 
         string[] authFields = userAuthDetails.Split('♣');
         if (authFields.Length > 3 && authFields[3] == "F")
@@ -3075,7 +3088,16 @@ public partial class Signin : System.Web.UI.Page
                         IsSingleSignInEnabled(utilObj, keepSigninDetails[0]))
                     {
                         utilObj.GetAxApps(keepSigninDetails[0]);
-                        string userAuthDetails = utilObj.GetUserLevelLangFromDB(keepSigninDetails[1]);
+                        string userAuthDetails = GetPwdAuthLang(
+                            keepSigninDetails[1], keepSigninDetails[0]);
+                        if (string.IsNullOrEmpty(userAuthDetails))
+                        {
+                            userAuthDetails = utilObj.GetUserLevelLangFromDB(keepSigninDetails[1]);
+                            if (!string.IsNullOrEmpty(userAuthDetails) &&
+                                !userAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
+                                SavePwdAuthLangfromDB(
+                                    userAuthDetails, keepSigninDetails[1], keepSigninDetails[0]);
+                        }
                         if (string.IsNullOrEmpty(userAuthDetails) ||
                             userAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
                             return result;
@@ -3221,7 +3243,14 @@ public partial class Signin : System.Web.UI.Page
                             IsSingleSignInEnabled(util, hdnProjName.Value);
                         if (isSingleSignInSubmission || isSavedKeepSigninSubmission)
                         {
-                            string singleSignInAuthDetails = util.GetUserLevelLangFromDB(axUserName.Value);
+                            string singleSignInAuthDetails = GetPwdAuthLang(axUserName.Value, hdnProjName.Value);
+                            if (string.IsNullOrEmpty(singleSignInAuthDetails))
+                            {
+                                singleSignInAuthDetails = util.GetUserLevelLangFromDB(axUserName.Value);
+                                if (!string.IsNullOrEmpty(singleSignInAuthDetails) &&
+                                    !singleSignInAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
+                                    SavePwdAuthLangfromDB(singleSignInAuthDetails, axUserName.Value, hdnProjName.Value);
+                            }
                             if (string.IsNullOrEmpty(singleSignInAuthDetails))
                             {
                                 ClientScript.RegisterStartupScript(this.GetType(), "Javascript",
@@ -3230,8 +3259,10 @@ public partial class Signin : System.Web.UI.Page
                             }
                             if (singleSignInAuthDetails.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
                             {
+                                string singleSignInAuthError = singleSignInAuthDetails.Substring("error:".Length);
+                                string serializedError = new JavaScriptSerializer().Serialize(singleSignInAuthError);
                                 ClientScript.RegisterStartupScript(this.GetType(), "Javascript",
-                                    "javascript:SetLoginErrorMsg('Unable to verify username. Please try again.');", true);
+                                    "javascript:SetLoginErrorMsg(" + serializedError + ");", true);
                                 return;
                             }
 
@@ -3245,7 +3276,6 @@ public partial class Signin : System.Web.UI.Page
                                 return;
                             }
 
-                            SavePwdAuthLangfromDB(singleSignInAuthDetails, axUserName.Value, hdnProjName.Value);
                             string[] singleSignInAuthFlags = singleSignInAuthDetails.Split('♣');
                             bool singleSignInPasswordAuthEnabled = singleSignInAuthFlags.Length > 1 &&
                                 string.Equals(singleSignInAuthFlags[1], "t", StringComparison.OrdinalIgnoreCase);
@@ -3866,6 +3896,12 @@ public partial class Signin : System.Web.UI.Page
     {
         try
         {
+            if (HttpContext.Current.Session != null)
+            {
+                HttpContext.Current.Session["PwdAuthLang-" + proj + "-" + username] = strpwdlang;
+                HttpContext.Current.Session["PwdAuthLang-" + username] = strpwdlang;
+            }
+
             Util.Util utils = new Util.Util();
             string fdKeypwdOtpAuth = Constants.REDISPWDOTPAUTHLANG;
             string schemaName = string.Empty;
@@ -3881,7 +3917,6 @@ public partial class Signin : System.Web.UI.Page
             //FDW fdwObj = FDW.Instance;
             FDW fdwObj = new FDW(proj);
             fdwObj.SaveInRedisServer(utils.GetRedisServerkey(fdKeypwdOtpAuth, username), strpwdlang, fdKeypwdOtpAuth);
-            HttpContext.Current.Session["PwdAuthLang-" + username] = strpwdlang;
         }
         catch (Exception ex)
         { }
@@ -3892,6 +3927,11 @@ public partial class Signin : System.Web.UI.Page
         string res = string.Empty;
         try
         {
+            string sessionCacheKey = "PwdAuthLang-" + proj + "-" + username;
+            if (HttpContext.Current.Session != null &&
+                HttpContext.Current.Session[sessionCacheKey] != null)
+                return HttpContext.Current.Session[sessionCacheKey].ToString();
+
             Util.Util utils = new Util.Util();
             string fdKeypwdOtpAuth = Constants.REDISPWDOTPAUTHLANG;
             string schemaName = string.Empty;
@@ -3911,7 +3951,10 @@ public partial class Signin : System.Web.UI.Page
             {
                 res = fObj.StringFromRedis(utils.GetRedisServerkey(fdKeypwdOtpAuth, username), schemaName);
                 if (res != string.Empty)
+                {
+                    HttpContext.Current.Session[sessionCacheKey] = res;
                     HttpContext.Current.Session["PwdAuthLang-" + username] = res;
+                }
             }
         }
         catch (Exception ex)

@@ -13,6 +13,8 @@ var _singleSignInRequestProject = "";
 var _singleSignInUserAuthKey = "";
 var _singleSignInUserAuthPending = "";
 var _singleSignInUserAuthCallbacks = [];
+var _singleSignInUserAuthFailedKey = "";
+var _singleSignInUserAuthFailureMessage = "";
 var _signinProjectSettingsReady = false;
 var _keepSigninDetailsRequestPending = false;
 var _keepSigninDetailsLoaded = false;
@@ -591,6 +593,8 @@ $j(document).ready(function () {
     $("#axUserName").on("input", function () {
         isStaySignin = "false";
         _singleSignInUserAuthKey = "";
+        _singleSignInUserAuthFailedKey = "";
+        _singleSignInUserAuthFailureMessage = "";
         $("#hdnKeepSigninLoginToken").val("");
         $("#hdnPuser").val("");
         if ($("#hdnSingleSignIn").val() == "true") {
@@ -837,6 +841,8 @@ function setSingleSignInMode(enabled) {
     _singleSignInUserAuthKey = "";
     _singleSignInUserAuthPending = "";
     _singleSignInUserAuthCallbacks = [];
+    _singleSignInUserAuthFailedKey = "";
+    _singleSignInUserAuthFailureMessage = "";
     $("#hdnKeepSigninLoginToken").val("");
     $("#hdnSingleSignIn").val(singleSignInEnabled ? "true" : "false");
     $("#divSingleSignInPassword").toggle(singleSignInEnabled);
@@ -873,6 +879,14 @@ function setSingleSignInUserMode(hasPasswordAuth, canKeepSignedIn) {
     }
 }
 
+function GetServerErrorMessage(response) {
+    if (!response)
+        return "";
+    var responseData = response.responseJSON;
+    return responseData && (responseData.Message || responseData.ExceptionMessage) ||
+        response.responseText || response.statusText || "";
+}
+
 function UpdateSingleSignInUserAuth(callback) {
     if ($("#hdnSingleSignIn").val() != "true") {
         if (callback)
@@ -889,6 +903,14 @@ function UpdateSingleSignInUserAuth(callback) {
     }
 
     var requestKey = project + "\u0000" + username;
+    if (_singleSignInUserAuthFailedKey == requestKey) {
+        showAlertDialog("error", _singleSignInUserAuthFailureMessage);
+        if (_singleSignInUserAuthFailureMessage == "Invalid User Name.")
+            FocusInvalidUserName();
+        if (callback)
+            callback(false);
+        return;
+    }
     if (_singleSignInUserAuthKey == requestKey) {
         if (callback)
             callback(true);
@@ -940,6 +962,16 @@ function UpdateSingleSignInUserAuth(callback) {
             }
 
             var result = response && response.d;
+            if (result == "invalid") {
+                _singleSignInUserAuthFailedKey = requestKey;
+                _singleSignInUserAuthFailureMessage = "Invalid User Name.";
+                showAlertDialog("error", _singleSignInUserAuthFailureMessage);
+                FocusInvalidUserName();
+                $.each(callbacks, function (_, queuedCallback) {
+                    queuedCallback(false);
+                });
+                return;
+            }
             if (result == "password|keep" || result == "password|no-keep" ||
                 result == "next" || result == "unknown") {
                 _singleSignInUserAuthKey = requestKey;
@@ -948,19 +980,22 @@ function UpdateSingleSignInUserAuth(callback) {
                     queuedCallback(true);
                 });
             } else {
-                showAlertDialog("error", "Unable to verify username. Please try again.");
+                var errorMessage = String(result || "").replace(/^error:/i, "");
+                _singleSignInUserAuthFailedKey = requestKey;
+                _singleSignInUserAuthFailureMessage = errorMessage;
+                showAlertDialog("error", errorMessage);
                 $.each(callbacks, function (_, queuedCallback) {
                     queuedCallback(false);
                 });
             }
         },
-        error: function () {
+        error: function (response) {
             if (_singleSignInUserAuthPending != requestKey)
                 return;
             var callbacks = _singleSignInUserAuthCallbacks;
             _singleSignInUserAuthPending = "";
             _singleSignInUserAuthCallbacks = [];
-            showAlertDialog("error", "Unable to verify username. Please try again.");
+            showAlertDialog("error", GetServerErrorMessage(response));
             $.each(callbacks, function (_, queuedCallback) {
                 queuedCallback(false);
             });
@@ -989,8 +1024,6 @@ function UpdateSingleSignIn() {
             var currentProject = $("#axSelectProj").val() || $("#hdnProjName").val();
             if (currentProject == project) {
                 setSingleSignInMode(response.d);
-                if (String(response.d).toLowerCase() == "true")
-                    UpdateSingleSignInUserAuth();
             }
         },
         error: function (response) {
@@ -1424,8 +1457,20 @@ function GetLoginErrorMsg() {
     if (localStorage["lnmsg-" + applnUrl])
         localStorage.removeItem("lnmsg-" + applnUrl);
     if (typeof lnmsg != "undefined" && lnmsg != "")
-        setTimeout(function () { showAlertDialog('error', lnmsg); }, 0);
+        setTimeout(function () {
+            showAlertDialog('error', lnmsg);
+            if (lnmsg == "Invalid User Name.")
+                FocusInvalidUserName();
+        }, 0);
     //showAlertDialog('error', lnmsg);
+}
+
+function FocusInvalidUserName() {
+    var usernameInput = $("#axUserName");
+    if (usernameInput.length) {
+        usernameInput.focus();
+        errField = "axUserName";
+    }
 }
 
 function HybridAutoSignin() {
@@ -2290,7 +2335,10 @@ function OpenSingleSignInForgotPwd() {
         dataType: "json",
         success: function (response) {
             if (!response.d || response.d.indexOf("attempt:") != 0) {
-                showAlertDialog("error", response.d || "Invalid User Name.");
+                var errorMessage = response.d || "Invalid User Name.";
+                showAlertDialog("error", errorMessage);
+                if (errorMessage == "Invalid User Name.")
+                    FocusInvalidUserName();
                 return;
             }
             var attempt = response.d.substring("attempt:".length);
@@ -2299,7 +2347,7 @@ function OpenSingleSignInForgotPwd() {
             window.document.location.href = forgotPasswordUrl;
         },
         error: function (response) {
-            showAlertDialog("error", response.responseText || "Unable to validate username. Please try again.");
+            showAlertDialog("error", GetServerErrorMessage(response));
         },
         complete: function () {
             _singleForgotPasswordRequestInProgress = false;

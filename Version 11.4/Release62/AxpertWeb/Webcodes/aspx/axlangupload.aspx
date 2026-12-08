@@ -31,7 +31,7 @@
     <%--custom alerts end--%>
     <script src="../Js/gen.min.js?v=13" type="text/javascript"></script>
     <script src="../Js/common.min.js?v=167" type="text/javascript"></script>
-    <script src="../Js/tstruct.min.js?v=713" type="text/javascript"></script>
+    <script src="../Js/tstruct.min.js?v=717" type="text/javascript"></script>
 
     <script src="../Js/axlangupload.min.js?v=9" type="text/javascript"></script>
 

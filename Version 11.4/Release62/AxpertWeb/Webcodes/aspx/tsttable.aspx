@@ -30,7 +30,7 @@
     <script type="text/javascript" src="../Js/iFrameHandler.min.js"></script>
     <script src="../Js/common.min.js?v=167"></script>
     <script src="../Js/tstructvars.min.js?v=98"></script>
-    <script src="../Js/tstruct.min.js?v=713"></script>
+    <script src="../Js/tstruct.min.js?v=717"></script>
     <script src="../Js/tstTable.min.js?v=44"></script>
 </head>
 <body dir="<%=direction%>">

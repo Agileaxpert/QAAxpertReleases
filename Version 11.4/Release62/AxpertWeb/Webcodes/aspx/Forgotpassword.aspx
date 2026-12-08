@@ -36,7 +36,7 @@
 
     <script src="../Js/alerts.min.js?v=33" type="text/javascript"></script>
 
-    <script type="text/javascript" src="../Js/login.min.js?v=122"></script>
+    <script type="text/javascript" src="../Js/login.min.js?v=125"></script>
     <script src="../Js/jsencrypt.min.js?v=1" type="text/javascript"></script>
     <script src="../Js/crypto-js.min.js?v=1" type="text/javascript"></script>
     <script type="text/javascript">

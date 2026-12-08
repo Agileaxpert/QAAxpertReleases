@@ -167,7 +167,7 @@
                                 <asp:ScriptManager ID="ScriptManager1" runat="server">
                                     <Scripts>
                                         <asp:ScriptReference Path="../Js/gen.min.js?v=14" />
-                                        <asp:ScriptReference Path="../Js/tstruct.min.js?v=713" />
+                                        <asp:ScriptReference Path="../Js/tstruct.min.js?v=717" />
                                     </Scripts>
                                     <Services>
                                         <asp:ServiceReference Path="../WebService.asmx" />

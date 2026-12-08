@@ -1156,7 +1156,7 @@
                                                             <div class="clearfix"></div>
                                                         </div>
                                                     </div>
-                                                    <div class="postgresodbc configRightFormFields row g-3 align-items-center">
+                                                    <div class="configRightFormFields row g-3 align-items-center">
                                                         <div class="col-md-4 col-sm-12">
                                                             <asp:Label ID="Label37" class="form-label fw-boldest text-dark fs-6 mb-0" runat="server">Enabled Captcha</asp:Label>
                                                         </div>
