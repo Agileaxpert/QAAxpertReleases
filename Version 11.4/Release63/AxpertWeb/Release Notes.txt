@@ -1,0 +1,24 @@
+AxpertWeb:
+----------
+TKT-1887 -Reitzel- Axpert Web 11.4 R56 security findings for Reitzel
+1. Insecure file upload:
+  a. ckImgUpload.ashx 
+     Status: Fixed
+  b. UploadFile.aspx.cs, UploadFile.aspx 
+     Note: Not using these files, should delete from the aspx folder 
+  c. Config.aspx,Config.aspx.cs
+     Note: Not using these files, should delete from the aspx folder 
+2. Path traversal:
+  Status: Fixed
+  Note: OpenFile.aspx.vb file should be deleted from aspx folder.
+
+TKT-1861 -BDF- Button Visibility on Data Listing Page through Actions&Scripts
+
+TKT-1902 -BDF- Dynamically Hidden Columns Using axHiddenColumn Are Included in Direct Excel Export
+
+TKT-1905 -QA- Unable to Enable Single Sign-In Independently
+
+
+Structures:
+-----------
+TKT-006010 -QA- An error occurs while resaving the process definition: "could not determine data type of parameter $6.Error while executing the query" during query execution
